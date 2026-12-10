@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>หลังร้าน · ออเดอร์ลูกชิ้น</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--card:#fff;--ink:#1d1512;--mut:#6b5a52;--line:#eadbd3;--red:#c8321f;--redt:#fbe9e5;--grn:#1e5a3a;--grnt:#e5f1ea;--mus:#f2b705}
+@media(prefers-color-scheme:dark){:root{--bg:#17110f;--card:#221a17;--ink:#f6ece6;--mut:#b9a79e;--line:#3a2d28;--redt:#3b1c16;--grn:#7fd1a2;--grnt:#16301f}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif}
+h1,h2,h3{font-family:Mitr,Sarabun,sans-serif;font-weight:600;line-height:1.15;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+input,select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 12px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.top{background:var(--red);color:#fff;padding:16px max(4vw,16px) 0}
+.top .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:1240px;margin:auto}
+.top h1{font-size:clamp(22px,4vw,30px)}
+.top small{margin-left:auto;font-size:13px;opacity:.9}
+nav{display:flex;gap:4px;max-width:1240px;margin:12px auto 0}
+nav button{background:none;border:0;color:#fff;border-radius:10px 10px 0 0;font-family:Mitr,sans-serif;opacity:.85}
+nav button.on{background:var(--bg);color:var(--red);opacity:1}
+nav b{display:inline-block;min-width:22px;margin-left:6px;background:var(--mus);color:#1d1512;border-radius:99px;font-size:13px;padding:0 6px}
+main{max-width:1240px;margin:auto;padding:18px max(4vw,16px) 60px}
+.login{max-width:360px;margin:60px auto;display:grid;gap:12px}
+.go{background:var(--grn);color:var(--bg);border:0;font-family:Mitr,sans-serif;font-size:17px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.bar input[type=search]{flex:1 1 220px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chips button{min-height:38px;border-radius:99px}.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.olist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.o{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--mus);border-radius:14px;padding:14px;display:grid;gap:6px}
+.o.s1{border-left-color:var(--red)}.o.s2{border-left-color:var(--grn)}.o.s3{opacity:.65;border-left-color:var(--mut)}
+.o .hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.o h3{font-size:19px}.meta{font-size:14px;color:var(--mut)}
+.o ul{margin:0;padding:0;list-style:none;font-size:15px}
+.o li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--line);padding:2px 0}
+.ft{display:flex;gap:6px;flex-wrap:wrap}.ft select{flex:1 1 140px}
+.tag{font-size:13px;border-radius:99px;padding:2px 10px;background:var(--redt);color:var(--red)}.tag.ok{background:var(--grnt);color:var(--grn)}
+.empty{padding:40px 16px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.kpi{border-top:4px solid var(--ink);padding-top:8px}.kpi b{display:block;font-family:Mitr,sans-serif;font-size:clamp(24px,4vw,34px)}.kpi span{font-size:14px;color:var(--mut)}
+.brow{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.trk{height:22px;background:var(--redt);border-radius:6px;overflow:hidden}.trk i{display:block;height:100%;background:var(--red)}
+.brow .num{text-align:right;font-weight:600}
+.err{color:var(--red)}
+@media(max-width:600px){.brow{grid-template-columns:7.5em minmax(0,1fr) 3em}.kpis{gap:8px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row"><h1>หลังร้าน · ออเดอร์ลูกชิ้น</h1><small id="upd"></small></div>
+  <nav id="tabs" hidden><button class="on" data-v="orders">ออเดอร์ <b id="cnt">0</b></button><button data-v="sum">สรุปยอดเตรียม</button></nav>
+</header>
+<main>
+  <form class="login" id="login">
+    <h2>ใส่รหัสร้าน</h2>
+    <input id="pin" type="password" autocomplete="current-password" aria-label="รหัสร้าน">
+    <button class="go" type="submit">เข้าสู่ระบบ</button>
+    <div class="err" id="lerr" role="alert"></div>
+  </form>
+
+  <section id="v-orders" hidden>
+    <div class="bar"><input id="q" type="search" placeholder="ค้นหาชื่อ เบอร์ หรือเลขออเดอร์"><input id="qd" type="date" aria-label="วันที่รับ/ส่ง"><button id="ref" type="button">รีเฟรช</button></div>
+    <div class="chips" id="chips"></div>
+    <div class="olist" id="olist"></div>
+  </section>
+
+  <section id="v-sum" hidden>
+    <div class="bar"><label style="display:flex;gap:8px;align-items:center">วันที่รับ/ส่ง <input id="sd" type="date"></label><button id="sall" type="button">ทุกวัน</button></div>
+    <div class="kpis" id="kpis"></div>
+    <h2 style="font-size:21px;margin-bottom:8px">ต้องเตรียม (ใหม่ + กำลังเตรียม)</h2>
+    <div id="bars"></div>
+  </section>
+</main>
+<script>
+{
+/* ===== ตั้งค่า ===== */
+const API_URL='https://script.google.com/macros/s/AKfycbzkk_53Lru2Y4yU05vAGX_jIRm97rsyLOEGFS_hekCFpOdVi_6qxU0gNLXTBbVtZRMc/exec';
+/* ================== */
+const ST=['ใหม่','กำลังเตรียม','ส่งแล้ว','ยกเลิก'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const baht=n=>'฿'+Number(n||0).toLocaleString('th-TH');
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const thDate=s=>{if(!s)return'ไม่ระบุวัน';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'})};
+let pin='',orders=[],filt='open',sd=ymd(new Date()),view='orders',timer=null;
+try{pin=sessionStorage.getItem('lc_pin')||''}catch(e){}
+
+const api=b=>fetch(API_URL,{method:'POST',body:JSON.stringify({...b,pin})}).then(r=>r.json());
+async function load(){
+ if(!API_URL){$('#lerr').textContent='ยังไม่ได้ใส่ API_URL ในไฟล์ admin.html';return false}
+ try{const r=await api({action:'orders',days:30});if(!r.ok){if(r.error==='pin'){$('#lerr').textContent='รหัสไม่ถูกต้อง';logout()}return false}
+  orders=r.orders;$('#upd').textContent='อัปเดต '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});draw();return true}
+ catch(e){$('#upd').textContent='โหลดไม่สำเร็จ';return false}
+}
+function logout(){pin='';try{sessionStorage.removeItem('lc_pin')}catch(e){}$('#login').hidden=false;$('#tabs').hidden=true;$('#v-orders').hidden=true;$('#v-sum').hidden=true;clearInterval(timer)}
+async function enter(){if(await load()){$('#login').hidden=true;$('#tabs').hidden=false;setView(view);clearInterval(timer);timer=setInterval(load,60000)}}
+$('#login').addEventListener('submit',e=>{e.preventDefault();pin=$('#pin').value.trim();try{sessionStorage.setItem('lc_pin',pin)}catch(x){}$('#lerr').textContent='';enter()});
+function setView(v){view=v;$('#v-orders').hidden=v!=='orders';$('#v-sum').hidden=v!=='sum';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
+
+const CH=[['open','ยังไม่ส่ง'],['ใหม่','ใหม่'],['กำลังเตรียม','กำลังเตรียม'],['ส่งแล้ว','ส่งแล้ว'],['ยกเลิก','ยกเลิก'],['all','ทั้งหมด']];
+const isOpen=o=>o.status==='ใหม่'||o.status==='กำลังเตรียม';
+function draw(){
+ $('#chips').innerHTML=CH.map(([k,t])=>`<button type="button" data-f="${k}" class="${filt===k?'on':''}">${t}</button>`).join('');
+ const q=$('#q').value.trim().toLowerCase(),qd=$('#qd').value;
+ const list=orders.filter(o=>(filt==='all'||(filt==='open'?isOpen(o):o.status===filt))&&(!qd||o.date===qd)&&(!q||[o.name,o.lineName,o.phone,o.code].join(' ').toLowerCase().includes(q)))
+  .sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||a.createdAt-b.createdAt);
+ $('#olist').innerHTML=list.map(o=>`<article class="o s${ST.indexOf(o.status)}" data-code="${esc(o.code)}">
+  <div class="hd"><h3>${esc(o.name)}</h3><span class="num meta">#${esc(o.code)}</span></div>
+  <div class="meta">${esc(o.ship)} · ${esc(thDate(o.date))} · <a href="tel:${esc(o.phone)}" class="num">${esc(o.phone)}</a>${o.lineName?' · LINE: '+esc(o.lineName):''}</div>
+  ${o.address?`<div class="meta">ที่อยู่: ${esc(o.address)}</div>`:''}${o.note?`<div class="meta">หมายเหตุ: ${esc(o.note)}</div>`:''}
+  <ul>${(o.items||[]).map(i=>`<li><span>${esc(i.name)} × <span class="num">${esc(i.qty)}</span></span><span class="num">${esc(baht(i.qty*i.price))}</span></li>`).join('')}</ul>
+  <div class="hd"><span class="tag ${o.paid?'ok':''}">${o.paid?'จ่ายแล้ว':'ยังไม่จ่าย'}</span><strong class="num" style="font-size:20px">${esc(baht(o.total))}</strong></div>
+  <div class="ft"><select data-a="st" aria-label="สถานะ">${ST.map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select><button type="button" data-a="paid">${o.paid?'ยังไม่จ่าย':'จ่ายแล้ว'}</button></div></article>`).join('')
+  ||`<div class="empty">${orders.length?'ไม่มีออเดอร์ตามตัวกรองนี้':'ยังไม่มีออเดอร์เข้ามา'}</div>`;
+ $('#cnt').textContent=orders.filter(isOpen).length;
+ drawSum();
+}
+async function upd(code,patch,el){const o=orders.find(x=>x.code===code);const old={...o};Object.assign(o,patch);draw();
+ try{const r=await api({action:'update',code,...patch});if(!r.ok)throw 0}catch(e){Object.assign(o,old);draw();$('#upd').textContent='บันทึกไม่สำเร็จ ลองอีกครั้ง'}}
+$('#olist').addEventListener('change',e=>{if(e.target.dataset.a==='st')upd(e.target.closest('.o').dataset.code,{status:e.target.value})});
+$('#olist').addEventListener('click',e=>{const b=e.target.closest('button[data-a=paid]');if(!b)return;const c=b.closest('.o').dataset.code;upd(c,{paid:!orders.find(x=>x.code===c).paid})});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){filt=b.dataset.f;draw()}});
+$('#q').addEventListener('input',draw);$('#qd').addEventListener('input',draw);$('#ref').addEventListener('click',load);
+
+function drawSum(){
+ $('#sd').value=sd;const inDay=o=>!sd||o.date===sd;
+ const open=orders.filter(o=>isOpen(o)&&inDay(o)),sold=orders.filter(o=>o.status!=='ยกเลิก'&&inDay(o));
+ const need={},names={};for(const o of open)for(const i of o.items||[]){need[i.id]=(need[i.id]||0)+i.qty;names[i.id]=i.name}
+ const rev=sold.reduce((a,o)=>a+o.total,0),unpaid=sold.filter(o=>!o.paid).reduce((a,o)=>a+o.total,0);
+ $('#kpis').innerHTML=`<div class="kpi"><b class="num">${open.length}</b><span>ออเดอร์ยังไม่ส่ง</span></div><div class="kpi"><b class="num">${baht(rev)}</b><span>ยอดขาย ${sold.length} ออเดอร์</span></div><div class="kpi"><b class="num" style="color:var(--red)">${baht(unpaid)}</b><span>ยังไม่ได้รับเงิน</span></div>`;
+ const ids=Object.keys(need).sort();const mx=Math.max(1,...ids.map(k=>need[k]));
+ $('#bars').innerHTML=ids.map(k=>`<div class="brow"><span>${esc(names[k])}</span><div class="trk"><i style="width:${need[k]/mx*100}%"></i></div><span class="num">${need[k]}</span></div>`).join('')||'<div class="empty">ไม่มีของต้องเตรียมในวันนี้</div>';
+}
+$('#sd').addEventListener('input',e=>{sd=e.target.value;drawSum()});$('#sall').addEventListener('click',()=>{sd='';drawSum()});
+if(pin)enter();
+}
+</script>
+</body>
+</html>

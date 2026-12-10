@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>สั่งลูกชิ้น</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--card:#fff;--ink:#1d1512;--mut:#6b5a52;--line:#eadbd3;--red:#c8321f;--redt:#fbe9e5;--grn:#1e5a3a;--grnt:#e5f1ea;--mus:#f2b705}
+@media(prefers-color-scheme:dark){:root{--bg:#17110f;--card:#221a17;--ink:#f6ece6;--mut:#b9a79e;--line:#3a2d28;--redt:#3b1c16;--grn:#7fd1a2;--grnt:#16301f}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Mitr,Sarabun,sans-serif;font-weight:600;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+input,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.top{background:var(--red);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 16px 18px}
+.top h1{font-size:26px}.top p{margin:2px 0 0;opacity:.9;font-size:15px}
+.demo{background:var(--mus);color:#1d1512;font-size:14px;padding:8px 16px}
+.wrap{max-width:720px;margin:auto;padding:16px}
+.step{display:none}.step.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.p{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;gap:6px;transition:border-color .15s}
+.p.has{border-color:var(--red);box-shadow:0 0 0 2px var(--redt)}
+.p svg{width:100%;height:64px;display:block;background:var(--redt);border-radius:10px}
+.p h3{font-size:16px}.p .pr{font-size:14px;color:var(--mut)}
+.qty{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
+.qty button{padding:0;font-size:22px;font-weight:600}
+.qty .plus{background:var(--red);color:#fff;border-color:var(--red)}
+.qty output{display:grid;place-items:center;font-weight:600;font-size:18px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between}
+.bar .t{font-size:14px;color:var(--mut)}.bar .t b{display:block;font-family:Mitr,sans-serif;font-size:24px;color:var(--ink)}
+.go{background:var(--grn);color:var(--bg);border:0;font-family:Mitr,sans-serif;font-size:18px;min-height:52px;padding:0 22px}
+.go:disabled{opacity:.4}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut);margin-bottom:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.slip{border:2px solid var(--ink);border-radius:16px;padding:14px;margin:6px 0 14px}
+.slip div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.slip .sum{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;font-family:Mitr,sans-serif;font-size:20px}
+.err{color:var(--red);font-size:15px;min-height:1.4em}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;width:100%}
+.done{text-align:center;padding:24px 0}
+.done svg{width:96px;height:96px}
+.done h2{font-size:26px;margin:10px 0 4px}
+.code{display:inline-block;font-family:Mitr,sans-serif;font-size:30px;background:var(--grnt);color:var(--grn);padding:4px 18px;border-radius:12px;margin:8px 0}
+.loading{padding:40px 0;text-align:center;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><h1 id="shop">AIG-MT</h1><p id="hello">เลือกลูกชิ้นที่ต้องการ แล้วกดถัดไป</p></header>
+<div class="demo" id="demo" hidden></div>
+
+<main class="wrap">
+  <section class="step on" id="s1">
+    <div class="grid" id="grid"><div class="loading">กำลังโหลดเมนู…</div></div>
+  </section>
+
+  <section class="step" id="s2">
+    <h2 style="font-size:22px;margin-bottom:12px">ข้อมูลผู้สั่ง</h2>
+    <form id="form" novalidate>
+      <label>ชื่อ *<input id="fName" autocomplete="name" required></label>
+      <label>เบอร์โทร *<input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" required></label>
+      <div class="seg" role="group" aria-label="วิธีรับสินค้า">
+        <button type="button" data-ship="pickup" class="on">รับที่ร้าน</button>
+        <button type="button" data-ship="deliver">ให้ร้านจัดส่ง</button>
+      </div>
+      <label id="addrBox" hidden>ที่อยู่จัดส่ง *<textarea id="fAddr" rows="2" autocomplete="street-address"></textarea></label>
+      <label>วันที่ต้องการรับของ<input id="fDate" type="date"></label>
+      <label>หมายเหตุถึงร้าน<textarea id="fNote" rows="2"></textarea></label>
+      <div class="slip" id="slip"></div>
+      <div class="err" id="err" role="alert"></div>
+      <button class="go" id="send" type="submit" style="width:100%">ยืนยันสั่งซื้อ</button>
+      <button class="link" id="back" type="button">กลับไปแก้รายการ</button>
+    </form>
+  </section>
+
+  <section class="step" id="s3">
+    <div class="done">
+      <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="44" fill="var(--grnt)"/><path d="M28 50l13 13 27-29" fill="none" stroke="var(--grn)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h2>สั่งเรียบร้อย</h2>
+      <div>เลขออเดอร์</div>
+      <div class="code num" id="dCode"></div>
+      <p id="dText" style="color:var(--mut)"></p>
+      <div class="slip" id="dSlip" style="text-align:left"></div>
+      <button class="go" id="close" type="button" style="width:100%">ปิดหน้านี้</button>
+      <button class="link" id="again" type="button">สั่งเพิ่มอีกออเดอร์</button>
+    </div>
+  </section>
+</main>
+
+<div class="bar" id="bar">
+  <div class="t">รวม <span id="tQty" class="num">0</span> ชิ้น<b class="num" id="tSum">฿0</b></div>
+  <button class="go" id="next" type="button" disabled>ถัดไป</button>
+</div>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
+<script>
+{
+/* ===== ตั้งค่า: ใส่ 2 ค่านี้หลังติดตั้งตาม README ===== */
+const CONFIG = {
+  LIFF_ID: '2007413043-PRn7cdet',
+  API_URL: 'https://script.google.com/macros/s/AKfycbzkk_53Lru2Y4yU05vAGX_jIRm97rsyLOEGFS_hekCFpOdVi_6qxU0gNLXTBbVtZRMc/exec'
+};
+/* ================================================== */
+
+const COLORS={p1:['#e8c4a0',0],p2:['#d9a97f',1],p3:['#8a5a3c',0],p4:['#6c412c',1],p5:['#f1dcb5',0],p6:['#e2c08c',1],p7:['#f6f3ec',0],p8:['#f2a27a',0]};
+const SAMPLE=[['p1','ลูกชิ้นหมู',60],['p2','ลูกชิ้นเอ็นหมู',70],['p3','ลูกชิ้นเนื้อ',80],['p4','ลูกชิ้นเอ็นเนื้อ',90],['p5','ลูกชิ้นไก่',50],['p6','ลูกชิ้นเอ็นไก่',60],['p7','ลูกชิ้นปลา',60],['p8','ลูกชิ้นกุ้ง',95]].map(r=>({id:r[0],name:r[1],price:r[2],unit:'ถุง 500 ก.'}));
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const baht=n=>'฿'+Number(n||0).toLocaleString('th-TH');
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const thDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'})};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let menu=[],cart={},ship='pickup',profile=null,inLine=false,liffOk=false;
+
+const skewer=c=>{const[col,sp]=c||['#e8c4a0',0];let b='';for(let i=0;i<4;i++){const x=48+i*44;b+=`<ellipse cx="${x}" cy="62" rx="18" ry="4" fill="#000" opacity=".12"/><circle cx="${x}" cy="42" r="18" fill="${col}" stroke="rgba(0,0,0,.18)"/>`+(sp?`<circle cx="${x-6}" cy="46" r="2.2" fill="rgba(60,30,20,.35)"/><circle cx="${x+5}" cy="38" r="1.8" fill="rgba(60,30,20,.35)"/>`:'')+`<ellipse cx="${x-6}" cy="35" rx="6" ry="4" fill="#fff" opacity=".55"/>`}
+ return `<svg viewBox="0 0 240 84" aria-hidden="true"><line x1="14" y1="42" x2="228" y2="42" stroke="#b98a4e" stroke-width="5" stroke-linecap="round"/>${b}</svg>`};
+
+function show(n){document.querySelectorAll('.step').forEach(s=>s.classList.toggle('on',s.id==='s'+n));$('#bar').hidden=n!==1;scrollTo(0,0)}
+function drawMenu(){
+ $('#grid').innerHTML=menu.map(m=>`<div class="p" id="c-${esc(m.id)}">${skewer(COLORS[m.id])}<h3>${esc(m.name)}</h3><div class="pr"><span class="num">${esc(baht(m.price))}</span> / ${esc(m.unit)}</div>
+ <div class="qty"><button type="button" data-id="${esc(m.id)}" data-d="-1" aria-label="ลด ${esc(m.name)}">−</button><output id="q-${esc(m.id)}">0</output><button type="button" class="plus" data-id="${esc(m.id)}" data-d="1" aria-label="เพิ่ม ${esc(m.name)}">+</button></div></div>`).join('')||'<div class="loading">ยังไม่มีสินค้าเปิดขาย</div>';
+ sync();
+}
+function lines(){return menu.filter(m=>cart[m.id]>0).map(m=>({id:m.id,name:m.name,qty:cart[m.id],price:m.price}))}
+function sync(){
+ let n=0,s=0;
+ for(const m of menu){const q=cart[m.id]||0;n+=q;s+=q*m.price;const o=document.getElementById('q-'+m.id);if(o)o.textContent=q;document.getElementById('c-'+m.id)?.classList.toggle('has',q>0)}
+ $('#tQty').textContent=n;$('#tSum').textContent=baht(s);$('#next').disabled=!n;
+}
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;cart[id]=Math.max(0,Math.min(999,(cart[id]||0)+Number(b.dataset.d)));sync()});
+
+function slipHtml(items){const t=items.reduce((a,i)=>a+i.qty*i.price,0);return items.map(i=>`<div><span>${esc(i.name)} × <span class="num">${esc(i.qty)}</span></span><span class="num">${esc(baht(i.qty*i.price))}</span></div>`).join('')+`<div class="sum"><span>รวม</span><span class="num">${esc(baht(t))}</span></div>`}
+$('#next').addEventListener('click',()=>{$('#slip').innerHTML=slipHtml(lines());$('#err').textContent='';show(2)});
+$('#back').addEventListener('click',()=>show(1));
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ship=b.dataset.ship;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));$('#addrBox').hidden=ship!=='deliver'});
+
+$('#form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const f={name:$('#fName').value.trim(),phone:$('#fPhone').value.trim(),address:$('#fAddr').value.trim(),date:$('#fDate').value,note:$('#fNote').value.trim()};
+ const err=t=>{$('#err').textContent=t};
+ if(!f.name)return err('กรุณาใส่ชื่อ');
+ if(f.phone.replace(/\D/g,'').length<9)return err('กรุณาใส่เบอร์โทรให้ถูกต้อง');
+ if(ship==='deliver'&&!f.address)return err('กรุณาใส่ที่อยู่จัดส่ง');
+ const items=lines();if(!items.length)return show(1);
+ ls.set('lc_me',{name:f.name,phone:f.phone,address:f.address});
+ $('#send').disabled=true;$('#send').textContent='กำลังส่งออเดอร์…';err('');
+ const body={action:'order',...f,ship,items:items.map(i=>({id:i.id,qty:i.qty})),lineName:profile?.displayName||''};
+ try{if(liffOk&&liff.getIDToken)body.idToken=liff.getIDToken()||''}catch(x){}
+ try{
+  let r;
+  if(CONFIG.API_URL){const res=await fetch(CONFIG.API_URL,{method:'POST',body:JSON.stringify(body)});r=await res.json()}
+  else{await new Promise(z=>setTimeout(z,600));r={ok:true,code:'DEMO-'+String(Math.floor(Math.random()*900+100)),items:items.map(i=>({...i}))}}
+  if(!r.ok)throw new Error(r.error||'ส่งไม่สำเร็จ');
+  done(r,f);
+ }catch(x){err((x&&x.message&&!/fetch|JSON/i.test(x.message))?x.message:'ส่งออเดอร์ไม่สำเร็จ ลองใหม่อีกครั้ง หรือทักแชตร้าน')}
+ finally{$('#send').disabled=false;$('#send').textContent='ยืนยันสั่งซื้อ'}
+});
+
+async function done(r,f){
+ const items=r.items||lines();const total=items.reduce((a,i)=>a+i.qty*i.price,0);
+ $('#dCode').textContent='#'+r.code;$('#dSlip').innerHTML=slipHtml(items);
+ const how=ship==='deliver'?'ให้ร้านจัดส่ง':'รับที่ร้าน';
+ $('#dText').textContent=`${how}${f.date?' วัน'+thDate(f.date):''} · ร้านจะยืนยันทางแชตนี้`;
+ cart={};sync();show(3);
+ // ส่งสรุปออเดอร์เข้าแชต LINE OA (ร้านเห็นในแชต ลูกค้ามีหลักฐาน)
+ if(liffOk&&inLine){try{
+  const t=`สั่งลูกชิ้น #${r.code}\n`+items.map(i=>`- ${i.name} x${i.qty}`).join('\n')+`\nรวม ${total.toLocaleString('th-TH')} บาท\n${how}${f.date?' '+thDate(f.date):''}\n${f.name} ${f.phone}`+(ship==='deliver'?`\nที่อยู่: ${f.address}`:'')+(f.note?`\nหมายเหตุ: ${f.note}`:'');
+  await liff.sendMessages([{type:'text',text:t.slice(0,4900)}]);
+ }catch(x){/* เปิดจากนอกแชตหรือไม่ได้ให้สิทธิ์ ข้ามไป ออเดอร์บันทึกแล้ว */}}
+}
+$('#close').addEventListener('click',()=>{if(liffOk&&inLine)liff.closeWindow();else show(1)});
+$('#again').addEventListener('click',()=>show(1));
+
+async function init(){
+ const today=new Date();$('#fDate').min=ymd(today);$('#fDate').value=ymd(today);
+ const me=ls.get('lc_me',{});$('#fName').value=me.name||'';$('#fPhone').value=me.phone||'';$('#fAddr').value=me.address||'';
+ const notes=[];
+ if(CONFIG.LIFF_ID&&window.liff){
+  try{await liff.init({liffId:CONFIG.LIFF_ID,withLoginOnExternalBrowser:true});liffOk=true;inLine=liff.isInClient();
+   if(liff.isLoggedIn()){profile=await liff.getProfile().catch(()=>null);
+    if(profile){$('#hello').textContent='สวัสดีคุณ '+profile.displayName+' เลือกลูกชิ้นที่ต้องการได้เลย';if(!$('#fName').value)$('#fName').value=profile.displayName}}
+  }catch(x){notes.push('เชื่อม LINE ไม่สำเร็จ')}
+ }else notes.push('ยังไม่ได้ใส่ LIFF_ID');
+ if(CONFIG.API_URL){
+  try{const r=await(await fetch(CONFIG.API_URL+'?action=menu')).json();if(!r.ok)throw 0;menu=r.menu;if(r.shop){$('#shop').textContent=r.shop;document.title='สั่ง'+r.shop}}
+  catch(x){$('#grid').innerHTML='<div class="loading">โหลดเมนูไม่สำเร็จ ลองปิดแล้วเปิดใหม่ หรือทักแชตร้าน</div>';return}
+ }else{menu=SAMPLE;notes.push('ยังไม่ได้ใส่ API_URL ออเดอร์จะไม่ถูกบันทึกจริง')}
+ if(notes.length){$('#demo').hidden=false;$('#demo').textContent='โหมดทดลอง: '+notes.join(' · ')}
+ drawMenu();
+}
+init();
+}
+</script>
+</body>
+</html>
